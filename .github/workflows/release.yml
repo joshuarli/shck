@@ -20,7 +20,7 @@ defaults:
 jobs:
   preflight:
     name: Validate release ref
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
       actions: read
@@ -64,10 +64,10 @@ jobs:
           - runner: xcode-27
             target: aarch64-apple-darwin
             artifact: shuck-aarch64-apple-darwin
-          - runner: ubuntu-latest
+          - runner: ubuntu-26.04-arm
             target: x86_64-unknown-linux-musl
             artifact: shuck-x86_64-unknown-linux-musl-static
-          - runner: ubuntu-24.04-arm
+          - runner: ubuntu-26.04-arm
             target: aarch64-unknown-linux-musl
             artifact: shuck-aarch64-unknown-linux-musl-static
 
@@ -99,7 +99,7 @@ jobs:
   release:
     name: Create pre-release
     needs: [preflight, build]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     permissions:
       actions: read
