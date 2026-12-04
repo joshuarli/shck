@@ -217,7 +217,11 @@ pub const CHECK_SPEC: CommandSpec = CommandSpec::new(
     CHECK_OPTIONS,
     CHECK_POSITIONALS,
     &[],
-    &[],
+    &[
+        "shuck check script.sh",
+        "shuck check --fix scripts/",
+        "shuck check --output-format concise .",
+    ],
 );
 
 #[derive(Debug, Clone)]

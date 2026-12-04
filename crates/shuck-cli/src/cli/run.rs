@@ -75,7 +75,11 @@ pub const RUN_SPEC: CommandSpec = CommandSpec::new(
     RUN_OPTIONS,
     RUN_POSITIONALS,
     &[],
-    &[],
+    &[
+        "shuck run --shell bash script.sh -- one two",
+        "shuck run --dry-run --shell dash script.sh",
+        "shuck run --command 'echo hello'",
+    ],
 );
 
 #[derive(Debug, Clone, Default)]

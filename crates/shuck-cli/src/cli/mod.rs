@@ -283,6 +283,9 @@ where
     }
 
     let Some(name) = subcmd_name else {
+        if raw_tokens.is_empty() {
+            return Ok(ParsedCli::Help(help::render_top_level_help("shuck", &ROOT_SPEC)));
+        }
         return Err(CliError::MissingRequired {
             name: "<COMMAND>".to_string(),
             usage: "shuck [OPTIONS] <COMMAND>".to_string(),
@@ -399,6 +402,55 @@ mod tests {
         assert!(help_text.contains("run"));
         assert!(help_text.contains("install"));
         assert!(help_text.contains("shell"));
+    }
+
+    /// Splits an example the way a shell would for plain words and single quotes.
+    fn words(line: &str) -> Vec<String> {
+        let (mut words, mut current, mut quoted, mut open) = (Vec::new(), String::new(), false, false);
+        for c in line.chars() {
+            match c {
+                '\'' => {
+                    quoted = !quoted;
+                    open = true;
+                }
+                c if c.is_whitespace() && !quoted => {
+                    if open || !current.is_empty() {
+                        words.push(std::mem::take(&mut current));
+                        open = false;
+                    }
+                }
+                c => current.push(c),
+            }
+        }
+        if open || !current.is_empty() {
+            words.push(current);
+        }
+        words
+    }
+
+    #[test]
+    fn every_command_has_an_example_and_every_example_parses() {
+        for sub in ROOT_SPEC.subcommands {
+            assert!(!sub.examples.is_empty(), "{} has no example", sub.name);
+            for example in sub.examples {
+                let words = words(example);
+                assert_eq!(&words[..2], ["shuck", sub.name], "an example starts with `shuck {}`: {example}", sub.name);
+                match parse(&words) {
+                    Ok(ParsedCli::Run(_)) => {}
+                    other => panic!("`{example}` does not parse as a command: {other:?}"),
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_bare_invocation_prints_the_top_level_help() {
+        match parse(["shuck"]).unwrap() {
+            ParsedCli::Help(text) => assert_eq!(text, help::render_top_level_help("shuck", &ROOT_SPEC)),
+            other => panic!("expected the help: {other:?}"),
+        }
+        // Options alone still ask for the command.
+        assert!(matches!(parse(["shuck", "--isolated"]).unwrap_err(), CliError::MissingRequired { .. }));
     }
 
     #[test]

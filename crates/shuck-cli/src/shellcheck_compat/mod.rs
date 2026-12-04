@@ -25,7 +25,7 @@ use self::optional::{
     find_optional_check, supported_optional_checks,
 };
 use self::render::{
-    print_error_help, print_list_optional, print_report, print_version, usage_text,
+    help_text, print_error_help, print_list_optional, print_report, print_version,
 };
 use crate::shellcheck_runtime::{ShellCheckFix, ShellCheckReplacement};
 use crate::stdin::read_from_stdin;
@@ -65,7 +65,7 @@ pub fn run(argv: Vec<OsString>) -> ExitCode {
 fn run_inner(argv: &[OsString]) -> Result<ExitCode, CompatCliError> {
     let cli = parse_args(argv)?;
     if cli.show_help {
-        print!("{}", usage_text());
+        print!("{}", help_text());
         return Ok(ExitCode::from(0));
     }
     if cli.show_version {

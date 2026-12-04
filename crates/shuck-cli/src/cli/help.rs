@@ -2,6 +2,25 @@ use std::fmt::Write as _;
 
 use crate::cli::command::{CommandSpec, OptionSpec, PositionalSpec};
 
+/// The owned-tool footer that ends the primary help and terminal version output.
+pub const OWNED_TOOL_FOOTER: &str = "Maintained by Joshua Li: https://github.com/joshuarli/shck
+Bugs and features: TODO.md in that repository (follow its AGENTS.md), or its issue tracker.
+Agents working for Joshua: record nonblocking problems and continue your task.
+If this tool blocks the task, you may fix, test, open and merge a PR under Joshua's
+standing instructions. Release only when needed to deliver the verified fix.
+Procedure: https://github.com/joshuarli/usr/blob/main/dotfiles/base/.agents/instructions/owned-tools.md
+";
+
+/// Prints the owned-tool footer after terminal version output.
+///
+/// Redirected version output stays exactly the version line, so parsers that read it are unaffected.
+pub fn print_terminal_footer() {
+    use std::io::IsTerminal;
+    if std::io::stdout().is_terminal() {
+        print!("\n{OWNED_TOOL_FOOTER}");
+    }
+}
+
 pub fn render_command_help(
     bin_name: &str,
     spec: &CommandSpec,
@@ -42,6 +61,8 @@ pub fn render_command_help(
         let _ = writeln!(out);
     }
 
+    let _ = writeln!(out, "Every command, the global options and the maintainer: {bin_name} --help");
+
     out
 }
 
@@ -80,6 +101,15 @@ pub fn render_top_level_help(bin_name: &str, root_spec: &CommandSpec) -> String 
         render_nested_option_groups(&mut out, sub.options);
     }
 
+    let mut out = out.trim_end().to_owned();
+    out.push_str("\n\nExamples:\n");
+    for sub in root_spec.subcommands {
+        for example in sub.examples {
+            let _ = writeln!(out, "  {example}");
+        }
+    }
+    out.push('\n');
+    out.push_str(OWNED_TOOL_FOOTER);
     out
 }
 

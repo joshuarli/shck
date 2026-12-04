@@ -20,7 +20,7 @@ pub const CLEAN_SPEC: CommandSpec = CommandSpec::new(
     &[],
     &[POS_PATHS],
     &[],
-    &[],
+    &["shuck clean .", "shuck clean scripts/ tools/"],
 );
 
 #[derive(Debug, Clone, Default)]

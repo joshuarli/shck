@@ -178,7 +178,11 @@ pub const FORMAT_SPEC: CommandSpec = CommandSpec::new(
     FORMAT_OPTIONS,
     FORMAT_POSITIONALS,
     &[],
-    &[],
+    &[
+        "shuck format --check scripts/",
+        "shuck format --diff script.sh",
+        "shuck format script.sh",
+    ],
 );
 
 #[derive(Debug, Clone, Default)]

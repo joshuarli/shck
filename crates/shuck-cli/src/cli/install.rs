@@ -34,7 +34,7 @@ pub const INSTALL_SPEC: CommandSpec = CommandSpec::new(
     INSTALL_OPTIONS,
     INSTALL_POSITIONALS,
     &[],
-    &[],
+    &["shuck install --list", "shuck install bash 5.2"],
 );
 
 #[derive(Debug, Clone, Default)]
