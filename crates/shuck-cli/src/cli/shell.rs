@@ -45,7 +45,7 @@ pub const SHELL_SPEC: CommandSpec = CommandSpec::new(
     SHELL_OPTIONS,
     &[],
     &[],
-    &[],
+    &["shuck shell --shell bash"],
 );
 
 #[derive(Debug, Clone, Default)]

@@ -173,6 +173,14 @@ Shuck ships with rules organized into five categories:
 
 Each rule has a short code (e.g., `C006`, `S001`) that appears in diagnostics and can be used in suppression directives. Diagnostics are classified as error, warning, or hint depending on severity.
 
+### Command-line help
+
+`shuck --help` (or a bare `shuck`) prints the complete reference: every command with its options and
+arguments, an example for each, and the maintainer footer. `shuck COMMAND --help` prints one
+command's page. When invoked as `shellcheck` (or with `SHUCK_SHELLCHECK_COMPAT=1`), `--help` prints
+ShellCheck's option list, examples, and the footer. In that mode usage errors keep ShellCheck's
+exit codes (3 and 4) instead of exiting 2, so scripts written for ShellCheck keep working.
+
 ### ShellCheck compatibility
 
 Where possible, shuck rules align with ShellCheck rules. Shuck supports ShellCheck suppression syntax (`# shellcheck disable=SC2086`) and maps ShellCheck codes to their shuck equivalents, so existing suppression comments continue to work without changes. Both suppression syntaxes accept either code namespace, and native `# shuck: disable=...` follows ShellCheck's scope rules: before the first statement it is file-wide, otherwise it applies to the next command.

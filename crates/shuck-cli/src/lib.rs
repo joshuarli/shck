@@ -111,6 +111,7 @@ fn run_inner(argv: Vec<OsString>) -> ExitCode {
         }
         cli::ParsedCli::Version(text) => {
             print!("{text}");
+            cli::help::print_terminal_footer();
             ExitCode::from(0)
         }
         cli::ParsedCli::Run(args) => match cli::execute(*args) {

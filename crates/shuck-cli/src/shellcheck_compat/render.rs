@@ -37,6 +37,15 @@ pub(super) fn usage_text() -> String {
     .join("\n")
 }
 
+/// The `--help` page: the usage, examples, and the owned-tool footer once at its end.
+pub(super) fn help_text() -> String {
+    format!(
+        "{}\n\nExamples:\n  shellcheck script.sh\n  shellcheck --shell=bash --severity=warning --format=json script.sh\n  shellcheck --exclude=SC2086 --external-sources deploy.sh lib.sh\n\nExit status: 0 no findings, 1 findings, 2 a file could not be read, 3 a usage error such as no files or an unknown option, 4 an invalid option value.\n\n{}",
+        usage_text(),
+        crate::cli::help::OWNED_TOOL_FOOTER
+    )
+}
+
 pub(super) fn print_error_help(message: &str, show_help: bool) -> io::Result<()> {
     let mut stderr = io::stderr().lock();
     writeln!(stderr, "{message}")?;
@@ -51,6 +60,7 @@ pub(super) fn print_version() {
     println!("ShellCheck compatibility mode");
     println!("version: {}", env!("CARGO_PKG_VERSION"));
     println!("engine: shuck");
+    crate::cli::help::print_terminal_footer();
 }
 
 pub(super) fn print_list_optional(checks: &[OptionalCheck]) {
