@@ -1,4 +1,4 @@
-//! Guard tests that keep the rule registry, the specs in `docs/rules`, the `Violation`
+//! Guard tests that keep the rule registry, the specs in `crates/shuck-linter/rules`, the `Violation`
 //! impls, and the fixture corpus in agreement. Each of these is maintained by hand in a
 //! different place, so drift between them should fail CI instead of shipping.
 
@@ -21,7 +21,7 @@ const SILENT_FIXTURE_ALLOWLIST: &[(&str, &str)] = &[
     ("X051", "fixture snapshot is empty"),
 ];
 
-/// Registered rules that have no `docs/rules/<CODE>.yaml` spec and no fixture file.
+/// Registered rules that have no `crates/shuck-linter/rules/<CODE>.yaml` spec and no fixture file.
 const UNSPECCED_RULE_ALLOWLIST: &[(&str, &str)] = &[
     // BackslashBeforeCommand is registered under its legacy code instead of a canonical
     // S-code, so it has no spec, no rule metadata, no website entry, and no fixture (its
@@ -146,7 +146,7 @@ fn every_rule_has_spec_metadata() {
     for rule in Rule::iter() {
         match (rule_metadata(rule).is_some(), is_unspecced(rule)) {
             (false, false) => problems.push(format!(
-                "{} has no docs/rules/{}.yaml spec",
+                "{} has no crates/shuck-linter/rules/{}.yaml spec",
                 rule.code(),
                 rule.code()
             )),
@@ -187,7 +187,7 @@ fn rule_spec_status_matches_registry() {
 
     assert!(
         problems.is_empty(),
-        "docs/rules specs and the registry disagree:\n{}",
+        "crates/shuck-linter/rules specs and the registry disagree:\n{}",
         problems.join("\n"),
     );
 }
@@ -250,7 +250,7 @@ fn fix_availability_matches_spec_fix_description() {
 
     assert!(
         problems.is_empty(),
-        "Violation::FIX_AVAILABILITY and docs/rules fix_description disagree:\n{}",
+        "Violation::FIX_AVAILABILITY and crates/shuck-linter/rules fix_description disagree:\n{}",
         problems.join("\n"),
     );
 }

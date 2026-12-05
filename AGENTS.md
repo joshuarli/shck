@@ -35,7 +35,7 @@ The workspace pins `nightly-2026-09-15` in `rust-toolchain.toml`. Fuzz targets u
 ## Hard invariants
 
 - Lint rules read facts from `crates/shuck-linter/src/facts/`; rule files do not walk the AST or call traversal helpers. See [linter layering](crates/shuck-linter/AGENTS.md).
-- `docs/rules/*.yaml` is build and parity input. Rule changes update the matching spec.
+- `crates/shuck-linter/rules/*.yaml` is build and parity input. Rule changes update the matching spec.
 - Rule codes use a category letter plus number; `SH-NNN` is a legacy suppression alias only.
 - Config files are `.shuck.toml` or `shuck.toml` at the project root.
 - The parser warns on `clippy::unwrap_used` outside tests (`crates/shuck-parser/src/parser/mod.rs`).
@@ -53,6 +53,6 @@ The workspace pins `nightly-2026-09-15` in `rust-toolchain.toml`. Fuzz targets u
 | Benchmarks, fixtures, profiling | [benchmarks](docs/benchmarks.md) |
 | Clean room, toolchain, tests, large corpus, releases, commits | [development](docs/development.md) |
 | Rust API compatibility boundary | [Rust API](docs/rust-api-compatibility.md) |
-| Rule metadata | `docs/rules/` |
+| Rule metadata | `crates/shuck-linter/rules/` |
 | Reviewed S001 divergences | [S001 bugs](docs/S001_BUGS.md) |
 | Linter crate layering rules | [shuck-linter AGENTS](crates/shuck-linter/AGENTS.md) |

@@ -83,7 +83,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--repo-root",
         default=str(Path(__file__).resolve().parents[1]),
-        help="Repository root used to resolve docs/rules metadata",
+        help="Repository root used to resolve crates/shuck-linter/rules metadata",
     )
     return parser.parse_args()
 
@@ -188,7 +188,7 @@ def optional_zsh_harness_section(text: str) -> str | None:
 
 
 def parse_rule_metadata(repo_root: Path, rule_code: str) -> tuple[str, str]:
-    rule_file = repo_root / "docs" / "rules" / f"{rule_code}.yaml"
+    rule_file = repo_root / "crates" / "shuck-linter" / "rules" / f"{rule_code}.yaml"
     if not rule_file.is_file():
         return "", ""
 

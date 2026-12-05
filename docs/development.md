@@ -81,7 +81,7 @@ New rules belong under `crates/shuck-linter/src/rules/<category>/` and must read
 - Do not import `crate::rules::common::*` inside rule files.
 - Keep repeated discovery in facts; rule files should be filters plus policy and wording.
 
-Rule metadata lives in `docs/rules/<CODE>.yaml`. That directory is build input and parity-test input, not generated output.
+Rule metadata lives in `crates/shuck-linter/rules/<CODE>.yaml`. That directory is build input and parity-test input, not generated output.
 
 ## Conventions
 

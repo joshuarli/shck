@@ -47,10 +47,10 @@ consumes.prefixes = ["EXAMPLE_"]
 
 ## Built-in declarative contracts
 
-Built-in contracts are authored as YAML under `contracts/` and compiled into `shuck-linter` at build time. Runtime linting never parses YAML.
+Built-in contracts are authored as YAML under `crates/shuck-linter/contracts/` and compiled into `shuck-linter` at build time. Runtime linting never parses YAML.
 
 ```text
-contracts/
+crates/shuck-linter/contracts/
   bash/completion.yaml
   bash-it/theme.yaml
 ```
@@ -84,9 +84,8 @@ contracts:
 
 Build validation rejects a wrong version, duplicate ids across files, empty or malformed ids and groups, groups equal to their id, invalid activation combinations, `match` on non-`always` activations, empty effects, and invalid file globs. Duplicate effect entries are deduplicated rather than rejected. Contract identity comes from the document `id`, not from the file path.
 
-The build script writes generated descriptors to `OUT_DIR`; `ambient_contracts/contracts.rs` includes them. Descriptors hold static data plus lazy compiled matchers and materialized contracts. `crates/shuck-linter/contracts/` is the crate-local path used by the build and links to the root tree.
-
-The `contracts/` tree currently contains a bash-completion ambient contract and a bash-it theme palette contract. The completion contract provides ambient completion variables and activates on the completion-initializer signal; the palette contract provides theme color variables.
+The build script writes generated descriptors to `OUT_DIR`; `ambient_contracts/contracts.rs` includes them. Descriptors hold static data plus lazy compiled matchers and materialized contracts.
+The contracts tree currently contains a bash-completion ambient contract and a bash-it theme palette contract. The completion contract provides ambient completion variables and activates on the completion-initializer signal; the palette contract provides theme color variables.
 
 ## Activation flow
 
