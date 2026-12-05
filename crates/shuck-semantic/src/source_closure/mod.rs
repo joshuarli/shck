@@ -1617,19 +1617,7 @@ fn resolve_helper_paths_cached(
 }
 
 fn candidate_path_variants(candidate: &str) -> Vec<PathBuf> {
-    #[cfg(not(windows))]
     let mut variants = vec![PathBuf::from(candidate)];
-    #[cfg(windows)]
-    let mut variants = vec![PathBuf::from(candidate)];
-    #[cfg(windows)]
-    if candidate.starts_with(r"\\?\") && candidate.contains('/') {
-        // Windows canonicalize() can produce verbatim paths, which do not accept
-        // forward slashes once we stitch in a Bash-style "/helper.bash" suffix.
-        let normalized = PathBuf::from(candidate.replace('/', "\\"));
-        if !variants.contains(&normalized) {
-            variants.push(normalized);
-        }
-    }
     let normalized = lexical_normalize_path(Path::new(candidate));
     if !variants.contains(&normalized) {
         variants.push(normalized);
@@ -2146,12 +2134,7 @@ fn scope_members_excluding_functions(scopes: &[crate::Scope], root: ScopeId) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[cfg(windows)]
-    use std::path::Path;
-
     use shuck_parser::parser::ShellDialect;
-    #[cfg(windows)]
-    use std::fs;
     use tempfile::tempdir;
 
     
@@ -2408,51 +2391,4 @@ set_flag() {
     }
 
     
-    #[cfg(windows)]
-    #[test]
-    fn source_dir_templates_render_windows_paths_with_shell_separators() {
-        let candidate = render_template_candidate(
-            &[
-                TemplatePart::SourceDir,
-                TemplatePart::Literal("/helper.bash".to_owned()),
-            ],
-            &[],
-            Path::new(r"C:\workspace\loader.bash"),
-        );
-
-        assert_eq!(candidate.as_deref(), Some("C:/workspace/helper.bash"));
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn resolve_helper_paths_accepts_verbatim_candidates_with_shell_separators() {
-        let temp = tempdir().unwrap();
-        let loader = temp.path().join("loader.bash");
-        let helper = temp.path().join("helper.bash");
-        fs::write(&loader, "#!/bin/bash\n").unwrap();
-        fs::write(&helper, "#!/bin/bash\n").unwrap();
-
-        let canonical_loader = fs::canonicalize(&loader).unwrap();
-        let candidate = format!(
-            "{}/helper.bash",
-            canonical_loader.parent().unwrap().to_string_lossy()
-        );
-
-        let context = SourceClosureLookupContext {
-            source_path_resolver: None,
-            plugin_resolver: None,
-            file_entry_contract_collector_factory: None,
-            analyzed_paths: None,
-            shell_profile: ShellProfile::native(ParseShellDialect::Bash),
-            resolved_helper_paths: RefCell::new(FxHashMap::default()),
-            dependency_paths: RefCell::new(FxHashSet::default()),
-        };
-        let resolved = resolve_helper_paths(&canonical_loader, &candidate, &context);
-
-        assert_eq!(resolved.paths.len(), 1);
-        assert_eq!(
-            fs::canonicalize(&resolved.paths[0]).unwrap(),
-            fs::canonicalize(&helper).unwrap()
-        );
-    }
 }

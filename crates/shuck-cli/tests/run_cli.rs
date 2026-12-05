@@ -61,11 +61,8 @@ fn fake_shell_archive(root: &Path, shell: &str, version: &str) -> (PathBuf, Stri
 
 fn registry_platform() -> &'static str {
     match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("linux", "x86_64") if cfg!(target_env = "gnu") => "x86_64-linux-gnu",
-        ("linux", "x86_64") if cfg!(target_env = "musl") => "x86_64-linux-musl",
-        ("linux", "aarch64") if cfg!(target_env = "gnu") => "aarch64-linux-gnu",
-        ("linux", "aarch64") if cfg!(target_env = "musl") => "aarch64-linux-musl",
-        ("macos", "x86_64") => "x86_64-darwin",
+        ("linux", "x86_64") => "x86_64-linux-musl",
+        ("linux", "aarch64") => "aarch64-linux-musl",
         ("macos", "aarch64") => "aarch64-darwin",
         (os, arch) => panic!("unsupported test platform {arch}-{os}"),
     }

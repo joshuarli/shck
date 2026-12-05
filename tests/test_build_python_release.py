@@ -8,7 +8,6 @@ import sys
 import tarfile
 import tempfile
 import unittest
-import zipfile
 from importlib.metadata import version
 from pathlib import Path
 
@@ -26,10 +25,7 @@ SPEC.loader.exec_module(MODULE)
 HOST_TRIPLE = "aarch64-apple-darwin"
 EXPECTED_TRIPLES = {
     "aarch64-apple-darwin",
-    "aarch64-unknown-linux-gnu",
     "aarch64-unknown-linux-musl",
-    "x86_64-pc-windows-msvc",
-    "x86_64-unknown-linux-gnu",
     "x86_64-unknown-linux-musl",
 }
 
@@ -39,8 +35,7 @@ class ReleaseTargetTests(unittest.TestCase):
         self.assertEqual(set(MODULE.TARGETS), EXPECTED_TRIPLES)
         for triple, spec in MODULE.TARGETS.items():
             self.assertEqual(spec.target, triple)
-            suffix = ".zip" if spec.packaged_binary_name == "shuck.exe" else ".tar.xz"
-            self.assertEqual(spec.archive_name, f"shuck-cli-{triple}{suffix}")
+            self.assertEqual(spec.archive_name, f"shuck-cli-{triple}.tar.xz")
 
     def test_target_map_covers_every_buildlib_triple(self) -> None:
         self.assertLessEqual(set(targets.TRIPLES), set(MODULE.TARGETS))
@@ -123,14 +118,6 @@ class ArchiveExtractionTests(unittest.TestCase):
                 tar.add(source, arcname=name)
         return archive
 
-    def _zip(self, members: dict[str, bytes]) -> Path:
-        spec = MODULE.TARGETS["x86_64-pc-windows-msvc"]
-        archive = self.root / spec.archive_name
-        with zipfile.ZipFile(archive, mode="w") as bundle:
-            for name, payload in members.items():
-                bundle.writestr(name, payload)
-        return archive
-
     def _extract(self, archive: Path, triple: str = HOST_TRIPLE) -> Path:
         staging = self.root / "extracted"
         return MODULE.extract_archive(archive, MODULE.TARGETS[triple], staging)
@@ -139,11 +126,6 @@ class ArchiveExtractionTests(unittest.TestCase):
         archive = self._tar({"nested/shuck": b"binary"})
         found = self._extract(archive)
         self.assertEqual(found.read_bytes(), b"binary")
-
-    def test_finds_the_binary_in_a_windows_zip(self) -> None:
-        archive = self._zip({"shuck.exe": b"binary"})
-        found = self._extract(archive, "x86_64-pc-windows-msvc")
-        self.assertEqual(found.name, "shuck.exe")
 
     def test_rejects_an_archive_without_the_binary(self) -> None:
         archive = self._tar({"README": b"text"})
@@ -197,7 +179,7 @@ class CommandTests(unittest.TestCase):
     def test_verify_rejects_an_unsupported_target(self) -> None:
         archive = self._release_archive()
         completed = self._run(
-            "verify", "--target", "riscv64-unknown-linux-musl", "--archive", os.fspath(archive)
+            "verify", "--target", "unsupported-target", "--archive", os.fspath(archive)
         )
         self.assertEqual(completed.returncode, 2)
         self.assertIn("invalid choice", completed.stderr)
