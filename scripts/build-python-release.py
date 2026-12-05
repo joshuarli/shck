@@ -26,7 +26,6 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-import zipfile
 from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -55,29 +54,11 @@ TARGETS: dict[str, TargetSpec] = {
         packaged_binary_name="shuck",
         wheel_platform_tag="macosx_11_0_arm64",
     ),
-    "aarch64-unknown-linux-gnu": TargetSpec(
-        target="aarch64-unknown-linux-gnu",
-        archive_name="shuck-cli-aarch64-unknown-linux-gnu.tar.xz",
-        packaged_binary_name="shuck",
-        wheel_platform_tag="manylinux_2_28_aarch64",
-    ),
     "aarch64-unknown-linux-musl": TargetSpec(
         target="aarch64-unknown-linux-musl",
         archive_name="shuck-cli-aarch64-unknown-linux-musl.tar.xz",
         packaged_binary_name="shuck",
         wheel_platform_tag="musllinux_1_2_aarch64",
-    ),
-    "x86_64-pc-windows-msvc": TargetSpec(
-        target="x86_64-pc-windows-msvc",
-        archive_name="shuck-cli-x86_64-pc-windows-msvc.zip",
-        packaged_binary_name="shuck.exe",
-        wheel_platform_tag="win_amd64",
-    ),
-    "x86_64-unknown-linux-gnu": TargetSpec(
-        target="x86_64-unknown-linux-gnu",
-        archive_name="shuck-cli-x86_64-unknown-linux-gnu.tar.xz",
-        packaged_binary_name="shuck",
-        wheel_platform_tag="manylinux_2_28_x86_64",
     ),
     "x86_64-unknown-linux-musl": TargetSpec(
         target="x86_64-unknown-linux-musl",
@@ -175,13 +156,8 @@ def extract_archive(archive_path: Path, spec: TargetSpec, tempdir: Path) -> Path
     extracted_root = tempdir / "extracted"
     extracted_root.mkdir(parents=True, exist_ok=True)
 
-    if archive_path.suffix == ".zip":
-        # zipfile drops absolute paths and `..` components while extracting.
-        with zipfile.ZipFile(archive_path) as archive:
-            archive.extractall(extracted_root)
-    else:
-        with tarfile.open(archive_path, mode="r:*") as archive:
-            archive.extractall(extracted_root, filter="data")
+    with tarfile.open(archive_path, mode="r:*") as archive:
+        archive.extractall(extracted_root, filter="data")
 
     return find_archive_binary(extracted_root, spec)
 

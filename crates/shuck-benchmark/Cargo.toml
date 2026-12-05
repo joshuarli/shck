@@ -32,8 +32,6 @@ shuck-semantic = { workspace = true }
 similar = { workspace = true }
 tempfile = { workspace = true }
 walkdir = "2"
-
-[target.'cfg(not(target_os = "windows"))'.dev-dependencies]
 tikv-jemallocator = "0.6"
 
 [[example]]

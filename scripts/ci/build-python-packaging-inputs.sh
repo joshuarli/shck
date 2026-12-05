@@ -12,7 +12,7 @@ python -m pip install --upgrade pip
 python -m pip install build pre-commit setuptools wheel
 
 python scripts/build-python-release.py build-wheel \
-  --target x86_64-unknown-linux-gnu \
+  --target x86_64-unknown-linux-musl \
   --binary target/debug/shuck \
   --out-dir "$RUNNER_TEMP/python-dist"
 

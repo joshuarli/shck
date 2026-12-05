@@ -20,18 +20,16 @@ asset names, the wheel layout or any existing public Make target. It adds the op
   `buildlib` package identity, and (in the tests) `buildlib.targets.TRIPLES`. The wheel
   is pinned at `laputa-buildlib==0.2.0` and imported through the PEP 723 environment, or
   through `bootstrap/buildlib-run` when uv is unavailable.
-- **Supported targets.** The six wheel targets stay local:
-  `aarch64-apple-darwin`, `aarch64-unknown-linux-gnu`, `aarch64-unknown-linux-musl`,
-  `x86_64-pc-windows-msvc`, `x86_64-unknown-linux-gnu` and
-  `x86_64-unknown-linux-musl`. Buildlib models only the three supported release triples
-  and has no wheel-platform mapping; gnu, Windows and every wheel tag remain shuck
-  policy. The tests assert that the local map still covers every buildlib triple.
+- **Supported targets.** The three wheel targets stay local:
+  `aarch64-apple-darwin`, `aarch64-unknown-linux-musl` and
+  `x86_64-unknown-linux-musl`. Buildlib models the same three release triples
+  and has no wheel-platform mapping; every wheel tag remains shuck policy. The tests assert that the local map still covers every buildlib triple.
 - **Output and error contracts.** Archives, sidecars, wheel names and the build command
   are unchanged. Failures still use `SystemExit` with the same wording where the check
   already existed; a malformed sidecar digest now fails explicitly instead of being
   compared as text.
 - **Consumer policy that stays local.** `TargetSpec` and its archive names, packaged
-  binary names and wheel tags; the `<archive>.sha256` sidecar format; tar/zip extraction
+  binary names and wheel tags; the `<archive>.sha256` sidecar format; tar extraction
   and its `data` filter; finding exactly one packaged binary; the setuptools wheel build;
   and the release asset completeness check. Buildlib has no extraction, sidecar or
   wheel-tag API, so none of that was replaced.
@@ -102,7 +100,7 @@ The injected faults each fail before any wheel is built:
 
 A wrong size is not a separate pin in shuck: the published sidecar records only the
 digest, so a truncated or oversized archive is rejected by the digest comparison. The
-tests also prove the six-target map covers every buildlib triple and that the imported
+tests also prove the three-target map covers every buildlib triple and that the imported
 buildlib is 0.2.0.
 
 ## 4. Outcome comparison

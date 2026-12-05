@@ -289,14 +289,10 @@ impl FileCacheKey {
         let (file_status_changed_ns, file_device_id, file_id) =
             platform_metadata_identity(&metadata);
 
-        #[cfg(unix)]
         let file_permissions_mode = {
             use std::os::unix::fs::PermissionsExt;
             metadata.permissions().mode()
         };
-
-        #[cfg(windows)]
-        let file_permissions_mode: u32 = u32::from(metadata.permissions().readonly());
 
         Ok(Self {
             file_last_modified_ns,
@@ -317,7 +313,6 @@ fn system_time_ns(time: SystemTime) -> io::Result<u128> {
         .as_nanos())
 }
 
-#[cfg(unix)]
 fn platform_metadata_identity(metadata: &fs::Metadata) -> (Option<u128>, Option<u64>, Option<u64>) {
     use std::os::unix::fs::MetadataExt;
 
@@ -328,12 +323,6 @@ fn platform_metadata_identity(metadata: &fs::Metadata) -> (Option<u128>, Option<
     )
 }
 
-#[cfg(not(unix))]
-fn platform_metadata_identity(_: &fs::Metadata) -> (Option<u128>, Option<u64>, Option<u64>) {
-    (None, None, None)
-}
-
-#[cfg(unix)]
 fn unix_timestamp_ns(seconds: i64, nanoseconds: i64) -> Option<u128> {
     let seconds = u128::try_from(seconds).ok()?;
     let nanoseconds = u128::try_from(nanoseconds).ok()?;

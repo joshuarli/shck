@@ -54,7 +54,7 @@ The cache root is `~/.shuck/shells/`; `SHUCK_SHELLS_DIR` overrides it. The regis
 
 - The root index is cached as `index.json`; per-shell versions live under `shells/<shell>/`.
 - Documents younger than 24 hours are trusted. `--refresh` forces a fetch. A failed fetch falls back to a stale cached document unless a refresh was requested.
-- Platform keys are `x86_64-linux-gnu`, `x86_64-linux-musl`, `aarch64-linux-gnu`, `aarch64-linux-musl`, `x86_64-darwin`, and `aarch64-darwin`. Unsupported platforms are a hard error.
+- Platform keys are `x86_64-linux-musl`, `aarch64-linux-musl` and `aarch64-darwin`; every Linux host resolves to the static musl builds. Unsupported platforms are a hard error.
 - Installation downloads to a temporary file, verifies the SHA-256 digest, extracts into a temporary directory in the cache, then renames it into place. The installed interpreter is smoke-tested with `--version`. Reinstalling the same version is a no-op.
 
 ## Execution
