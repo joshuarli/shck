@@ -92,7 +92,7 @@ Rule metadata lives in `crates/shuck-linter/rules/<CODE>.yaml`. That directory i
 
 ## Release
 
-Releases are cut by dispatching the `release` workflow from the default branch. It builds `aarch64-apple-darwin`, `x86_64-unknown-linux-musl`, and `aarch64-unknown-linux-musl`, verifies the Linux binaries are statically linked, creates a `release-<sha>` tag, and publishes a GitHub prerelease containing `shuck-<target>.zip` archives and `SHA256SUMS`.
+Releases are cut by dispatching the `release` workflow from the default branch. It builds `aarch64-apple-darwin`, `x86_64-unknown-linux-musl`, and `aarch64-unknown-linux-musl`, verifies the Linux binaries are statically linked, creates a `release-<sha>` tag, and publishes a GitHub prerelease containing `shuck-<target>.tar.xz` archives (Linux targets carry a `-static` suffix) and `SHA256SUMS`.
 
 ```sh
 make release TARGET=aarch64-apple-darwin
