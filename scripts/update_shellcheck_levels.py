@@ -55,7 +55,7 @@ class RuleMetadata:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Populate docs/rules/*.yaml with shellcheck_level by running each "
+            "Populate crates/shuck-linter/rules/*.yaml with shellcheck_level by running each "
             "rule's invalid example through ShellCheck's json1 oracle."
         )
     )
@@ -76,7 +76,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--rules-dir",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "docs" / "rules",
+        default=Path(__file__).resolve().parents[1] / "crates" / "shuck-linter" / "rules",
         help="Directory containing rule YAML files (default: %(default)s)",
     )
     return parser.parse_args()

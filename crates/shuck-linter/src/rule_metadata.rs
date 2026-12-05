@@ -19,7 +19,7 @@ pub struct RuleMetadata {
 
 include!(concat!(env!("OUT_DIR"), "/rule_metadata_data.rs"));
 
-/// Lifecycle of a spec in `docs/rules`, from its optional `status` field.
+/// Lifecycle of a spec in `crates/shuck-linter/rules`, from its optional `status` field.
 #[cfg(test)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum RuleSpecStatus {
@@ -32,7 +32,7 @@ pub(crate) enum RuleSpecStatus {
     Retired,
 }
 
-/// Registry-facing fields of a spec in `docs/rules`, used by the parity tests.
+/// Registry-facing fields of a spec in `crates/shuck-linter/rules`, used by the parity tests.
 #[cfg(test)]
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct RuleSpec {

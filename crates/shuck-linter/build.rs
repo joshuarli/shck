@@ -23,7 +23,7 @@ struct RuleMetadata {
     status: RuleSpecStatus,
 }
 
-/// Lifecycle of a rule spec in `docs/rules`. Specs without a `status` field are expected to
+/// Lifecycle of a rule spec in `crates/shuck-linter/rules`. Specs without a `status` field are expected to
 /// have a registered `Rule`; `planned` and `retired` specs must not.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
 #[deser(rename_all = "lowercase")]

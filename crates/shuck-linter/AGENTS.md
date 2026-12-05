@@ -224,7 +224,7 @@ in the rule body — do not invent a new traversal in the rule to bridge them.
   builder or semantic layer, not in the rule. The only exemptions are listed
   in `TRAVERSAL_TOKEN_ALLOWLIST` with the planned move into `src/facts/`; do
   not add to it.
-- `src/rules/parity_tests.rs` keeps the registry, `docs/rules/*.yaml`,
+- `src/rules/parity_tests.rs` keeps the registry, `crates/shuck-linter/rules/*.yaml`,
   `Violation` impls, and fixtures in sync: every rule needs a spec and a
   fixture under `resources/test/fixtures/<category>/<CODE>.sh` that produces
   at least one diagnostic; specs for unregistered rules need
