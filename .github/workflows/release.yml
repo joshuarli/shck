@@ -41,7 +41,7 @@ jobs:
             exit 1
           fi
           echo "default_branch=$default_branch" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
@@ -76,7 +76,7 @@ jobs:
             artifact: shuck-aarch64-unknown-linux-musl-static
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
@@ -84,7 +84,7 @@ jobs:
         run: rustup show active-toolchain
       - name: Install release target
         run: rustup target add "${{ matrix.target }}"
-      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: swatinem/rust-cache@v2.9.3
         with:
           key: ${{ matrix.runner }}-${{ matrix.target }}
       - name: Build release
@@ -95,7 +95,7 @@ jobs:
         run: "./target/${{ matrix.target }}/dist/shuck --version"
       - name: Save release
         run: cp "target/${{ matrix.target }}/dist/shuck" "${{ matrix.artifact }}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: shuck-${{ matrix.target }}
           path: ${{ matrix.artifact }}
@@ -132,7 +132,7 @@ jobs:
               exit 1
             fi
           fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8.0.2
         with:
           pattern: shuck-*
           path: dist
