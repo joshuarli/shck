@@ -31,8 +31,8 @@ shuck-indexer = { workspace = true }
 shuck-semantic = { workspace = true }
 similar = { workspace = true }
 tempfile = { workspace = true }
-walkdir = "2"
-tikv-jemallocator = "0.6"
+walkdir = "3"
+tikv-jemallocator = "0.8"
 
 [[example]]
 name = "parser_counts"
