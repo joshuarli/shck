@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-similar = "2"
+similar = "3"
 shuck-ast = { path = "../crates/shuck-ast" }
 # shuck-formatter = { path = "../crates/shuck-formatter" }
 shuck-indexer = { path = "../crates/shuck-indexer" }

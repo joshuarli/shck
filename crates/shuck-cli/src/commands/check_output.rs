@@ -6,7 +6,7 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use annotate_snippets::{AnnotationType, Renderer, Slice, Snippet, SourceAnnotation};
+use annotate_snippets::{AnnotationKind, Group, Level, Renderer, Snippet};
 use deser::Serialize;
 use quick_junit::{NonSuccessKind, Report, TestCase, TestCaseStatus, TestSuite, XmlString};
 use shuck_indexer::LineIndex;
@@ -449,27 +449,19 @@ fn format_full_diagnostic(
 
     let header = format_full_header(diagnostic, use_color);
     let origin = diagnostic.path.display().to_string();
-    let snippet = Snippet {
-        title: None,
-        footer: vec![],
-        slices: vec![Slice {
-            source: snippet.source.as_str(),
-            line_start: snippet.line_start,
-            origin: Some(origin.as_str()),
-            fold: false,
-            annotations: vec![SourceAnnotation {
-                label: "",
-                annotation_type: annotation_type(diagnostic),
-                range: (snippet.range.start, snippet.range.end),
-            }],
-        }],
-    };
+    let report = [Group::with_level(Level::ERROR).element(
+        Snippet::source(snippet.source.as_str())
+            .line_start(snippet.line_start)
+            .path(origin.as_str())
+            .fold(false)
+            .annotation(AnnotationKind::Primary.span(snippet.range)),
+    )];
     let renderer = if use_color {
         Renderer::styled()
     } else {
         Renderer::plain()
     };
-    let rendered = renderer.render(snippet).to_string();
+    let rendered = renderer.render(&report);
 
     format!("{header}\n{rendered}")
 }
@@ -534,13 +526,6 @@ fn format_severity(severity: &str, use_color: bool) -> String {
         _ => BOLD,
     };
     color::paint(severity, style, use_color)
-}
-
-fn annotation_type(diagnostic: &DisplayedDiagnostic) -> AnnotationType {
-    match &diagnostic.kind {
-        DisplayedDiagnosticKind::ParseError => AnnotationType::Error,
-        DisplayedDiagnosticKind::Lint { .. } => AnnotationType::Error,
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1128,35 +1113,34 @@ fn rendered_snippet_source(source: &str, range: Range<usize>) -> (String, Range<
     let mut rendered_start = None;
     let mut rendered_end = None;
     let mut raw_byte_offset = 0usize;
-    // `annotate-snippets` expects annotation ranges in character space for the rendered slice.
-    let mut rendered_char_offset = 0usize;
+    let mut rendered_byte_offset = 0usize;
 
     for ch in source.chars() {
         if raw_byte_offset == range.start {
-            rendered_start = Some(rendered_char_offset);
+            rendered_start = Some(rendered_byte_offset);
         }
         if raw_byte_offset == range.end {
-            rendered_end = Some(rendered_char_offset);
+            rendered_end = Some(rendered_byte_offset);
         }
 
         if ch == '\t' {
             for _ in 0..DISPLAY_TAB_WIDTH {
                 rendered.push(' ');
             }
-            rendered_char_offset += DISPLAY_TAB_WIDTH;
+            rendered_byte_offset += DISPLAY_TAB_WIDTH;
         } else {
             rendered.push(ch);
-            rendered_char_offset += 1;
+            rendered_byte_offset += ch.len_utf8();
         }
 
         raw_byte_offset += ch.len_utf8();
     }
 
     if raw_byte_offset == range.start {
-        rendered_start = Some(rendered_char_offset);
+        rendered_start = Some(rendered_byte_offset);
     }
     if raw_byte_offset == range.end {
-        rendered_end = Some(rendered_char_offset);
+        rendered_end = Some(rendered_byte_offset);
     }
 
     let mapped_start = rendered_start.unwrap_or_default();
@@ -1357,7 +1341,6 @@ warning[S005]: legacy backticks
   |
 1 | echo `pwd`
   |      ^^^^
-  |
 ");
     }
 
@@ -1380,7 +1363,6 @@ error[C010]: quoted regular expression literal
   |  ____^
 3 | |     && $bar ]]
   | |________^
-  |
 "#);
     }
 
@@ -1400,7 +1382,6 @@ error[parse-error]: unterminated construct
   |
 2 | if true
   | ^
-  |
 ");
     }
 
@@ -1421,7 +1402,6 @@ warning[S005]: legacy backticks
   |
 2 |     foo=`pwd`
   |         ^^^^^
-  |
 ");
     }
 
@@ -1442,7 +1422,6 @@ warning[C014]: quote this expansion
   |
 2 | printf '• ' $foo
   |             ^^^^
-  |
 ");
     }
 
