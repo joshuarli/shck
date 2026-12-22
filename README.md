@@ -347,8 +347,7 @@ Disable caching with `--no-cache` or remove a project's cache entries with `shuc
 
 ## Development
 
-Build, test, lint and release commands are documented in [Development](docs/development.md). The same document lists the Python release builder's buildlib pin and bootstrap prerequisites.
-
+Build, test, lint and release commands are documented in [Development](docs/development.md).
 ## Rust API
 
 Shuck's parser and analysis crates are published for embedders. Their supported pre-1.0 integration path and selective compatibility guarantees are documented in [Rust API compatibility](docs/rust-api-compatibility.md).
