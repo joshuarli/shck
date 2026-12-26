@@ -71,16 +71,16 @@ impl CheckCacheData {
         dependency_paths: &[PathBuf],
         followed_paths: &[PathBuf],
     ) -> Self {
+        let mut paths: Vec<_> = dependency_paths.iter().chain(followed_paths).collect();
+        paths.sort_unstable();
+        paths.dedup();
         Self {
             diagnostics: diagnostics
                 .iter()
                 .map(CachedDisplayedDiagnostic::from_displayed)
                 .collect(),
             parse_failed,
-            dependency_fingerprints: dependency_paths
-                .iter()
-                .chain(followed_paths)
-                .collect::<std::collections::BTreeSet<_>>()
+            dependency_fingerprints: paths
                 .into_iter()
                 .map(|path| ResolvedDependencyFingerprint::from_path(path))
                 .collect(),

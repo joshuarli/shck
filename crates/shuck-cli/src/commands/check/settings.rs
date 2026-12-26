@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use anyhow::Result;
@@ -335,7 +335,7 @@ fn parse_cli_rule_selection_layer(args: &RuleSelectionArgs) -> RuleSelectionLaye
 }
 
 fn group_per_file_ignore_pairs(pairs: &[PatternRuleSelectorPair]) -> Vec<PerFileIgnoreSpec> {
-    let mut grouped = BTreeMap::<String, Vec<RuleSelector>>::new();
+    let mut grouped = HashMap::<String, Vec<RuleSelector>>::new();
     for pair in pairs {
         grouped
             .entry(pair.pattern.clone())
@@ -343,6 +343,8 @@ fn group_per_file_ignore_pairs(pairs: &[PatternRuleSelectorPair]) -> Vec<PerFile
             .push(pair.selector.clone());
     }
 
+    let mut grouped: Vec<_> = grouped.into_iter().collect();
+    grouped.sort_unstable_by(|left, right| left.0.cmp(&right.0));
     grouped
         .into_iter()
         .map(|(pattern, selectors)| PerFileIgnoreSpec { pattern, selectors })

@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::HashSet;
 
 use shuck_ast::{TextRange, TextSize};
 
@@ -75,7 +75,7 @@ impl FoldingRangeIndex {
         });
 
         let mut accepted: Vec<IndexedFoldingRange> = Vec::with_capacity(ranges.len());
-        let mut line_ranges = BTreeSet::new();
+        let mut line_ranges = HashSet::new();
         let mut nesting_ends = Vec::new();
         for candidate in ranges {
             let candidate_lines = physical_lines(line_index, candidate.range);

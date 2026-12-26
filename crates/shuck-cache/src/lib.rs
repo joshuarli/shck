@@ -5,7 +5,7 @@
 //!
 //! The types in this crate power the `shuck` CLI cache, but are generic enough to reuse in other
 //! Rust tooling that wants SHA-256-based cache partitioning and serialized per-file entries.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -353,8 +353,8 @@ struct Change<T> {
 pub struct PackageCache<T> {
     path: PathBuf,
     package: StoredPackage<T>,
-    seen_paths: BTreeSet<PathBuf>,
-    changes: BTreeMap<PathBuf, Change<T>>,
+    seen_paths: HashSet<PathBuf>,
+    changes: HashMap<PathBuf, Change<T>>,
     last_seen_ms: u64,
 }
 
@@ -393,8 +393,8 @@ where
         Ok(Self {
             path,
             package,
-            seen_paths: BTreeSet::new(),
-            changes: BTreeMap::new(),
+            seen_paths: HashSet::new(),
+            changes: HashMap::new(),
             last_seen_ms: current_time_ms(),
         })
     }
@@ -453,8 +453,8 @@ where
                 project_root: canonical_root,
                 files: BTreeMap::new(),
             },
-            seen_paths: BTreeSet::new(),
-            changes: BTreeMap::new(),
+            seen_paths: HashSet::new(),
+            changes: HashMap::new(),
             last_seen_ms: current_time_ms(),
         }
     }
@@ -616,6 +616,27 @@ mod tests {
         let value = reopened.get(Path::new("script.sh"), &test_file_key(1, 2));
 
         assert_eq!(value.as_deref(), Some("ok"));
+    }
+
+    #[test]
+    fn cache_bytes_do_not_depend_on_insert_order() {
+        let root = PathBuf::from("project");
+        let mut first = PackageCache::empty(PathBuf::from("first"), root.clone());
+        let mut second = PackageCache::empty(PathBuf::from("second"), root);
+        first.last_seen_ms = 100;
+        second.last_seen_ms = 100;
+        for name in ["z.sh", "a.sh"] {
+            first.insert(PathBuf::from(name), test_file_key(1, 2), name.to_string());
+        }
+        for name in ["a.sh", "z.sh"] {
+            second.insert(PathBuf::from(name), test_file_key(1, 2), name.to_string());
+        }
+        assert!(first.save());
+        assert!(second.save());
+        assert_eq!(
+            deser_cbor::to_vec(&first.package).unwrap(),
+            deser_cbor::to_vec(&second.package).unwrap()
+        );
     }
 
     #[test]

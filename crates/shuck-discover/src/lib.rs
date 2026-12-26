@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::ffi::OsStr;
 use std::fs;
 use std::io::{BufRead, BufReader, Read};
@@ -565,14 +565,14 @@ fn is_ignored_directory(
 #[derive(Debug)]
 struct ExplicitIgnoreCache {
     cwd: PathBuf,
-    matchers: BTreeMap<PathBuf, Gitignore>,
+    matchers: HashMap<PathBuf, Gitignore>,
 }
 
 impl ExplicitIgnoreCache {
     fn new(cwd: &Path) -> Self {
         Self {
             cwd: cwd.to_path_buf(),
-            matchers: BTreeMap::new(),
+            matchers: HashMap::new(),
         }
     }
 
@@ -1096,6 +1096,26 @@ mod tests {
 
         assert_eq!(files.len(), 3);
         assert!(files.iter().all(|file| file.kind == FileKind::Shell));
+    }
+
+    #[test]
+    fn explicit_files_are_sorted_by_canonical_path() {
+        let tempdir = tempdir().unwrap();
+        let first = tempdir.path().join("a.sh");
+        let last = tempdir.path().join("z.sh");
+        fs::write(&first, "echo first\n").unwrap();
+        fs::write(&last, "echo last\n").unwrap();
+
+        let files = discover_files_with_status(
+            &[last.clone(), first.clone(), last],
+            tempdir.path(),
+            &DiscoveryOptions::default(),
+        )
+        .unwrap()
+        .files;
+        assert_eq!(files.len(), 2);
+        assert_eq!(files[0].absolute_path, fs::canonicalize(first).unwrap());
+        assert!(files[0].absolute_path < files[1].absolute_path);
     }
 
     #[test]

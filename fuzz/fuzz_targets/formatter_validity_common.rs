@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 use std::path::Path;
 
 use shuck_formatter::{FormattedSource, ShellDialect as FormatDialect, ShellFormatOptions};
@@ -76,6 +76,8 @@ pub(crate) fn compare_lint_counts(original: &[Diagnostic], formatted: &[Diagnost
     let original_counts = diagnostic_counts(original);
     let formatted_counts = diagnostic_counts(formatted);
 
+    let mut formatted_counts: Vec<_> = formatted_counts.into_iter().collect();
+    formatted_counts.sort_unstable_by_key(|(code, _)| *code);
     for (code, formatted_count) in formatted_counts {
         let original_count = original_counts.get(code).copied().unwrap_or(0);
         assert!(
@@ -86,8 +88,8 @@ pub(crate) fn compare_lint_counts(original: &[Diagnostic], formatted: &[Diagnost
     }
 }
 
-fn diagnostic_counts<'a>(diagnostics: &'a [Diagnostic]) -> BTreeMap<&'a str, usize> {
-    let mut counts = BTreeMap::new();
+fn diagnostic_counts<'a>(diagnostics: &'a [Diagnostic]) -> HashMap<&'a str, usize> {
+    let mut counts = HashMap::new();
     for diagnostic in diagnostics {
         *counts.entry(diagnostic.code()).or_default() += 1;
     }

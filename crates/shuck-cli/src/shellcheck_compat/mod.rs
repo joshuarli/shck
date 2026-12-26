@@ -800,7 +800,7 @@ fn analyze_files(options: &CompatOptions, cwd: &Path) -> Result<CompatReport, Co
         .iter()
         .map(|path| canonicalize_or_clone(path))
         .collect::<BTreeSet<_>>();
-    let mut visited = BTreeSet::new();
+    let mut visited = HashSet::new();
     let mut diagnostics = Vec::new();
     let mut file_errors = Vec::new();
 
@@ -838,7 +838,7 @@ fn analyze_one(
     cwd: &Path,
     options: &CompatOptions,
     explicit_files: &BTreeSet<PathBuf>,
-    visited: &mut BTreeSet<PathBuf>,
+    visited: &mut HashSet<PathBuf>,
     diagnostics: &mut Vec<CompatDiagnostic>,
     file_errors: &mut Vec<FileAccessError>,
 ) -> Result<(), CompatCliError> {

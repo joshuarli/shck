@@ -185,7 +185,7 @@ mod tests {
             .fixtures
             .iter()
             .map(|fixture| (fixture.local_filename.as_str(), fixture.byte_size))
-            .collect::<std::collections::BTreeMap<_, _>>();
+            .collect::<std::collections::HashMap<_, _>>();
 
         for fixture in manifest.fixtures.iter() {
             let source = std::fs::read_to_string(resources_dir().join(&fixture.local_filename))

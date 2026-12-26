@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::io::{self, Write};
@@ -192,7 +192,7 @@ fn write_grouped_diagnostics(
     diagnostics: &[DisplayedDiagnostic],
     use_color: bool,
 ) -> io::Result<()> {
-    let mut grouped = BTreeMap::<PathBuf, Vec<&DisplayedDiagnostic>>::new();
+    let mut grouped = HashMap::<PathBuf, Vec<&DisplayedDiagnostic>>::new();
     for diagnostic in diagnostics {
         grouped
             .entry(diagnostic.path.clone())
@@ -200,6 +200,8 @@ fn write_grouped_diagnostics(
             .push(diagnostic);
     }
 
+    let mut grouped: Vec<_> = grouped.into_iter().collect();
+    grouped.sort_unstable_by(|left, right| left.0.cmp(&right.0));
     for (index, (path, messages)) in grouped.into_iter().enumerate() {
         if index > 0 {
             writeln!(writer)?;
@@ -265,7 +267,7 @@ fn write_junit_diagnostics(
         suite.add_test_case(case);
         report.add_test_suite(suite);
     } else {
-        let mut grouped = BTreeMap::<String, Vec<&DisplayedDiagnostic>>::new();
+        let mut grouped = HashMap::<String, Vec<&DisplayedDiagnostic>>::new();
         for diagnostic in diagnostics {
             grouped
                 .entry(diagnostic.display_path_string())
@@ -273,6 +275,8 @@ fn write_junit_diagnostics(
                 .push(diagnostic);
         }
 
+        let mut grouped: Vec<_> = grouped.into_iter().collect();
+        grouped.sort_unstable_by(|left, right| left.0.cmp(&right.0));
         for (filename, diagnostics) in grouped {
             let mut suite = TestSuite::new(&filename);
             suite
@@ -403,13 +407,15 @@ fn write_sarif_diagnostics(
         .iter()
         .map(sarif_result)
         .collect::<io::Result<Vec<_>>>()?;
-    let mut rules = BTreeMap::<String, SarifRule>::new();
+    let mut rules = HashMap::<String, SarifRule>::new();
     for diagnostic in diagnostics {
         rules
             .entry(diagnostic.code().to_owned())
             .or_insert_with(|| sarif_rule(diagnostic));
     }
 
+    let mut rules: Vec<_> = rules.into_iter().collect();
+    rules.sort_unstable_by(|left, right| left.0.cmp(&right.0));
     let output = SarifOutput {
         schema: "https://json.schemastore.org/sarif-2.1.0.json",
         version: "2.1.0",
@@ -419,7 +425,7 @@ fn write_sarif_diagnostics(
                     name: "shuck",
                     information_uri: env!("CARGO_PKG_REPOSITORY"),
                     version: env!("CARGO_PKG_VERSION").to_owned(),
-                    rules: rules.into_values().collect(),
+                    rules: rules.into_iter().map(|(_, rule)| rule).collect(),
                 },
             },
             results,
@@ -1445,6 +1451,7 @@ warning[C014]: quote this expansion
     #[test]
     fn renders_grouped_output() {
         let diagnostics = vec![
+            parse_diagnostic("beta.sh", 3, 4, "broken syntax", "if true\n"),
             lint_diagnostic(
                 "alpha.sh",
                 DisplaySpan::point(2, 1),
@@ -1453,7 +1460,6 @@ warning[C014]: quote this expansion
                 "C001",
                 "unused=1\n",
             ),
-            parse_diagnostic("beta.sh", 3, 4, "broken syntax", "if true\n"),
         ];
 
         let mut output = Vec::new();
@@ -1607,6 +1613,8 @@ beta.sh:
             ),
         ];
 
+        let mut diagnostics = diagnostics;
+        diagnostics.reverse();
         let mut junit_output = Vec::new();
         print_report_to(
             &mut junit_output,
@@ -1618,7 +1626,9 @@ beta.sh:
         let junit = String::from_utf8(junit_output).unwrap();
         assert!(junit.contains("testsuite name=\"workspace-a/script.sh\""));
         assert!(junit.contains("testsuite name=\"workspace-b/script.sh\""));
+        assert!(junit.find("workspace-a/script.sh") < junit.find("workspace-b/script.sh"));
 
+        diagnostics.reverse();
         let mut gitlab_output = Vec::new();
         print_report_to(
             &mut gitlab_output,

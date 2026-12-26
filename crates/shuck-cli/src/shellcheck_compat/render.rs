@@ -1,5 +1,5 @@
 use std::cmp::min;
-use std::collections::BTreeMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, ErrorKind, Write};
 
 use deser::Serialize;
@@ -107,13 +107,15 @@ fn write_rendered<W: Write>(writer: &mut W, rendered: &str) -> Result<(), Compat
 }
 
 fn render_checkstyle(report: &CompatReport) -> String {
-    let mut files = BTreeMap::<&str, Vec<&CompatDiagnostic>>::new();
+    let mut files = HashMap::<&str, Vec<&CompatDiagnostic>>::new();
     for diagnostic in &report.diagnostics {
         files.entry(&diagnostic.file).or_default().push(diagnostic);
     }
 
     let mut output = String::from("<?xml version='1.0' encoding='UTF-8'?>\n");
     output.push_str("<checkstyle version='4.3'>\n");
+    let mut files: Vec<_> = files.into_iter().collect();
+    files.sort_unstable_by_key(|(file, _)| *file);
     for (file, diagnostics) in files {
         output.push_str(&format!("<file name='{}' >\n", xml_escape(file)));
         for diagnostic in diagnostics {
@@ -142,7 +144,7 @@ fn render_diff(report: &CompatReport) -> String {
         replacements: Vec<&'a crate::shellcheck_runtime::ShellCheckReplacement>,
     }
 
-    let mut files = BTreeMap::<&str, FileDiffInput<'_>>::new();
+    let mut files = HashMap::<&str, FileDiffInput<'_>>::new();
     for diagnostic in &report.diagnostics {
         let Some(fix) = diagnostic.fix.as_ref() else {
             continue;
@@ -164,6 +166,8 @@ fn render_diff(report: &CompatReport) -> String {
     }
 
     let mut output = String::new();
+    let mut files: Vec<_> = files.into_iter().collect();
+    files.sort_unstable_by_key(|(file, _)| *file);
     for (file, file_input) in files {
         let Some(fixed_source) = apply_replacements(file_input.source, &file_input.replacements)
         else {
@@ -298,7 +302,7 @@ fn render_json1(report: &CompatReport) -> Result<String, CompatCliError> {
 fn render_tty(report: &CompatReport, options: &CompatOptions) -> String {
     let use_color = use_color(options.color);
     let mut output = String::new();
-    let mut grouped = BTreeMap::<&str, Vec<&CompatDiagnostic>>::new();
+    let mut grouped = HashMap::<&str, Vec<&CompatDiagnostic>>::new();
     for diagnostic in &report.diagnostics {
         grouped
             .entry(&diagnostic.file)
@@ -306,16 +310,20 @@ fn render_tty(report: &CompatReport, options: &CompatOptions) -> String {
             .push(diagnostic);
     }
 
+    let mut grouped: Vec<_> = grouped.into_iter().collect();
+    grouped.sort_unstable_by_key(|(file, _)| *file);
     for (file, diagnostics) in grouped {
         if diagnostics.is_empty() {
             continue;
         }
 
-        let mut by_line = BTreeMap::<usize, Vec<&CompatDiagnostic>>::new();
+        let mut by_line = HashMap::<usize, Vec<&CompatDiagnostic>>::new();
         for diagnostic in diagnostics {
             by_line.entry(diagnostic.line).or_default().push(diagnostic);
         }
 
+        let mut by_line: Vec<_> = by_line.into_iter().collect();
+        by_line.sort_unstable_by_key(|(line, _)| *line);
         for (line_no, line_diags) in by_line {
             if !output.is_empty() {
                 output.push('\n');
@@ -390,9 +398,9 @@ fn collect_links(report: &CompatReport, count: usize) -> Vec<String> {
     }
 
     let mut links = Vec::new();
-    let mut seen = BTreeMap::new();
+    let mut seen = HashSet::new();
     for diagnostic in &report.diagnostics {
-        if seen.insert(diagnostic.code, ()).is_none() {
+        if seen.insert(diagnostic.code) {
             links.push(format!(
                 "https://www.shellcheck.net/wiki/SC{:04} -- {}",
                 diagnostic.code,

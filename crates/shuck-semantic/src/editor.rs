@@ -1,6 +1,6 @@
 //! Editor-facing semantic query shapes.
 
-use std::collections::BTreeSet;
+use std::collections::HashSet;
 use std::ops::Deref;
 
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -1253,7 +1253,7 @@ fn variable_completions(
     include_runtime_names: bool,
 ) -> Vec<EditorCompletion> {
     let at = Span::at(position_with_offset(offset));
-    let mut seen = BTreeSet::new();
+    let mut seen = HashSet::new();
     let mut items = Vec::new();
 
     for binding in model.bindings() {
@@ -1288,7 +1288,7 @@ fn variable_completions(
 
 fn function_completions(model: &SemanticModel, offset: usize) -> Vec<EditorCompletion> {
     let at = Span::at(position_with_offset(offset));
-    let mut seen = BTreeSet::new();
+    let mut seen = HashSet::new();
     let mut items = Vec::new();
     let bindings = model.function_definition_bindings().collect::<Vec<_>>();
     for binding in bindings.into_iter().rev() {
