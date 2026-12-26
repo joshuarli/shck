@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -84,7 +84,7 @@ struct ReleaseDocument {
     kind: String,
     shell: String,
     release: String,
-    platforms: BTreeMap<String, RegistryArtifact>,
+    platforms: HashMap<String, RegistryArtifact>,
 }
 
 impl CachedDocumentRef {

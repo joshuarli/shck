@@ -7,7 +7,7 @@
 //! centralizes the one-file facts that are cheap to compute once and expensive
 //! to rediscover for each provider.
 
-use std::collections::BTreeSet;
+use std::collections::HashSet;
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -57,8 +57,8 @@ impl PathSignals {
 
 pub(super) struct SourceSignals<'a> {
     source: &'a str,
-    mentioned_names: BTreeSet<&'a str>,
-    assigned_names: BTreeSet<&'a str>,
+    mentioned_names: HashSet<&'a str>,
+    assigned_names: HashSet<&'a str>,
     code_lines: Vec<&'a str>,
     has_probable_function_definition: bool,
     has_source_command: bool,
@@ -170,8 +170,8 @@ impl<'a> SourceSignals<'a> {
     }
 }
 
-fn collect_parameter_mentions(source: &str) -> BTreeSet<&str> {
-    let mut names = BTreeSet::new();
+fn collect_parameter_mentions(source: &str) -> HashSet<&str> {
+    let mut names = HashSet::new();
     let bytes = source.as_bytes();
     let mut cursor = 0;
     while let Some(relative) = source[cursor..].find('$') {
@@ -197,7 +197,7 @@ fn collect_parameter_mentions(source: &str) -> BTreeSet<&str> {
     names
 }
 
-fn insert_unbraced_name_prefixes<'a>(name: &'a str, names: &mut BTreeSet<&'a str>) {
+fn insert_unbraced_name_prefixes<'a>(name: &'a str, names: &mut HashSet<&'a str>) {
     for (offset, ch) in name.char_indices() {
         let end = if offset == 0 {
             ch.len_utf8()
@@ -208,8 +208,8 @@ fn insert_unbraced_name_prefixes<'a>(name: &'a str, names: &mut BTreeSet<&'a str
     }
 }
 
-fn collect_assignment_names(source: &str) -> BTreeSet<&str> {
-    let mut names = BTreeSet::new();
+fn collect_assignment_names(source: &str) -> HashSet<&str> {
+    let mut names = HashSet::new();
     for (offset, ch) in source.char_indices() {
         if !(ch == '_' || ch.is_ascii_alphabetic()) {
             continue;

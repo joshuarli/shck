@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::HashSet;
 use std::fs;
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
@@ -34,8 +34,8 @@ pub(crate) fn clean(
             .collect::<Vec<PathBuf>>()
     };
 
-    let mut roots = BTreeSet::new();
-    let mut canonical_roots = BTreeSet::new();
+    let mut roots = HashSet::new();
+    let mut canonical_roots = HashSet::new();
     for input in inputs {
         let root = resolve_project_root_for_input(&input, config_arguments.use_config_roots())?;
         let canonical_root =
@@ -46,6 +46,8 @@ pub(crate) fn clean(
 
     remove_shared_cache_entries(&cache_root, &canonical_roots)?;
 
+    let mut roots: Vec<_> = roots.into_iter().collect();
+    roots.sort_unstable();
     for root in roots {
         match fs::remove_dir_all(legacy_cache_dir(&root)) {
             Ok(_) => {}
@@ -69,7 +71,7 @@ pub(crate) fn clean(
 /// warning rather than aborting the clean.
 fn remove_shared_cache_entries(
     cache_root: &Path,
-    canonical_roots: &BTreeSet<PathBuf>,
+    canonical_roots: &HashSet<PathBuf>,
 ) -> Result<()> {
     let version_dirs = match fs::read_dir(cache_root) {
         Ok(entries) => entries,

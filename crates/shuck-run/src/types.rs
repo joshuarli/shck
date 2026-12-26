@@ -1,5 +1,5 @@
 use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::path::{Path, PathBuf};
 
@@ -405,7 +405,7 @@ impl RunConfig {
         if let Some(shell) = self.shell.as_deref() {
             parse_shell_name(shell)?;
         }
-        let mut seen = BTreeMap::new();
+        let mut seen = HashMap::new();
         for key in self.shells.keys() {
             let shell = parse_shell_name(key)
                 .map_err(|err| anyhow!("invalid key `{key}` in [run.shells]: {err}"))?;

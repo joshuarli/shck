@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
@@ -138,5 +138,5 @@ struct MetadataBlock {
     shell: String,
     version: Option<String>,
     #[deser(rename = "metadata")]
-    _metadata: Option<BTreeMap<String, deser_value::Value>>,
+    _metadata: Option<HashMap<String, deser_value::Value>>,
 }

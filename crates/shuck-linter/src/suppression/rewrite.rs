@@ -1,4 +1,3 @@
-use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
@@ -62,11 +61,13 @@ pub fn add_ignores_to_path_with_resolvers(
     );
     let mut directives_added = 0usize;
 
-    let target_lines = analysis
+    let mut target_lines = analysis
         .diagnostics
         .iter()
         .map(|diagnostic| diagnostic.span.start.line())
-        .collect::<BTreeSet<_>>();
+        .collect::<Vec<_>>();
+    target_lines.sort_unstable();
+    target_lines.dedup();
 
     for line in target_lines {
         analysis = analyze_source(
