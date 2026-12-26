@@ -313,7 +313,7 @@ check-scripts:
 	cargo run -q -p shuck-cli -- check --no-cache scripts
 	bash scripts/check-agents-crates.sh
 check:
-	cargo clippy --workspace --all-targets --all-features -- -D warnings
+	CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets --all-features
 	$(NIX_DEVELOP) cargo shear
 	$(MAKE) --no-print-directory check-scripts
 
