@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-7"
+  },
+  "title": "Benchmark runs do not identify fixture content or revision",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The fixture manifest pins upstream revisions and byte sizes. Preflight checks the vendored files' sizes, so a same-size content change passes. Run summaries omit the tested shck revision and dirty state, which makes performance changes harder to attribute. Where: benches/driver.py:59 (preflight) and :129 (summary). crates/shuck-benchmark/resources/manifest.json (fixture metadata).",
+  "recommendation": "Add content digests for the vendored files to the manifest and verify them in preflight. Record the tested revision and dirty state in every run summary.",
+  "scope": [
+    "benches/driver.py",
+    "crates/shuck-benchmark/resources/manifest.json"
+  ]
+}

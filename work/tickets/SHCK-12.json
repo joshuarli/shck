@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-12"
+  },
+  "title": "Cover extended selector specificity against ignored rules",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The two test layers supply the exact-rule specificity through `select = [\"C006\"]` and `ignore = [\"S074\"]`, respectively. Both would still pass if the implementation omitted `extend-select` when collecting specificity levels. Where: crates/shuck-linter/src/rule_selector.rs:81 and crates/shuck-linter/tests/public_api.rs:93.",
+  "recommendation": "Add a layer where `extend-select` alone supplies an exact selector, for example `select = [\"ALL\"]`, `extend-select = [\"C006\"]`, and `ignore = [\"C\"]`. Assert that C006 remains enabled and another C rule is disabled.",
+  "scope": [
+    "crates/shuck-linter/src/rule_selector.rs",
+    "crates/shuck-linter/tests/public_api.rs"
+  ]
+}

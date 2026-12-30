@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-2"
+  },
+  "title": "zsh leftovers advertise shells and config keys the code rejects or ignores",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Help for `run`, `install`, and `shell` still lists zsh. The managed-shell argument parser rejects `--shell zsh`. The settings reference generator still advertises `[lint.zsh.plugins]` and `zsh` under `[run.shells]`. `shuck check` ignores the former and loads the latter without validating managed shell names. `shuck run` rejects the unsupported shell key during runtime config validation. Where: crates/shuck-cli/src/cli/run.rs:15, install.rs:21, shell.rs:12, and types.rs:171 (managed-shell help and parsing). crates/shuck-config/src/lib.rs:1321 and :1414 (config metadata). crates/shuck-run/src/types.rs:404 (runtime config validation).",
+  "recommendation": "Remove zsh from the three help strings and from configuration_metadata, or restore it end to end; validate [run] the same way in check and run; add a test that asserts --shell zsh is rejected.",
+  "scope": [
+    "crates/shuck-cli/src/cli/run.rs",
+    "crates/shuck-config/src/lib.rs",
+    "crates/shuck-run/src/types.rs"
+  ]
+}

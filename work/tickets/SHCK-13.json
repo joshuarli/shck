@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-13"
+  },
+  "title": "Version subcommand and terminal footer coverage are missing",
+  "priority": "P3",
+  "state": "open",
+  "problem": "PR #49 added the footer to terminal `--version` output in both native and ShellCheck compatibility modes. The required `version` subcommand is still missing, and the integration tests capture stdout without exercising the terminal-only footer. Where: crates/shuck-cli/src/cli/mod.rs:58, crates/shuck-cli/src/lib.rs:114, crates/shuck-cli/src/shellcheck_compat/render.rs:59, and crates/shuck-cli/tests/help_contract.rs:129 and :157. https://github.com/joshuarli/usr/blob/d90ae42ca55055ff4a665b861168ac77ee87feb9/dotfiles/base/.agents/standards/design-cli.md#owned-tools.",
+  "recommendation": "Add the `version` subcommand and share the existing version output and terminal footer with `--version`. Assert the exact footer appears once on a PTY and preserve redirected and structured version formats, existing aliases, and other meanings of `-v`.",
+  "scope": [
+    "crates/shuck-cli/src/cli/mod.rs",
+    "crates/shuck-cli/src/lib.rs",
+    "crates/shuck-cli/src/shellcheck_compat/render.rs",
+    "crates/shuck-cli/tests/help_contract.rs"
+  ]
+}
