@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-5"
+  },
+  "title": "Parser benchmark and corpus script do not check their results",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The parser benchmark consumes a top-level statement count without asserting the expected value. The repository-corpus script discards both output streams and uses Hyperfine's `--ignore-failure`. A change that does less work or fails to complete can look faster. Where: crates/shuck-benchmark/benches/parser.rs:9 and :19. scripts/benchmarks/run_repo_corpus.sh:246-255.",
+  "recommendation": "Validate the expected statement count and corpus results once before timing. Distinguish expected lint findings from execution failures in the corpus script and reject failures or unexpected changes in results.",
+  "scope": [
+    "crates/shuck-benchmark/benches/parser.rs",
+    "scripts/benchmarks/run_repo_corpus.sh"
+  ]
+}

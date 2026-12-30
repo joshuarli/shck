@@ -1,0 +1,20 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-9"
+  },
+  "title": "X047 requires a loop target the parser never produces",
+  "priority": "P3",
+  "state": "open",
+  "problem": "X047 reports the second target of a `for` loop. Since zsh support was dropped, the parser creates at most one target, so the source fixture cannot produce X047 and parity allowlists its empty snapshot. `AnalysisRequest::from_file` also accepts caller-supplied ASTs. Where: crates/shuck-parser/src/parser/commands/loops.rs:93. crates/shuck-linter/src/rules/portability/multi_var_for_loop.rs:26, crates/shuck-linter/src/rules/parity_tests.rs:20, crates/shuck-linter/src/lib.rs:284, and crates/shuck-linter/resources/test/fixtures/portability/X047.sh.",
+  "recommendation": "Check whether callers rely on X047 for caller-built multi-target ASTs. If that behavior is supported, add a positive AST-level test and document why the source fixture is silent. Otherwise, retire the unreachable rule and its fixture together.",
+  "scope": [
+    "crates/shuck-parser/src/parser/commands/loops.rs",
+    "crates/shuck-linter/src/rules/portability/multi_var_for_loop.rs",
+    "crates/shuck-linter/src/rules/parity_tests.rs",
+    "crates/shuck-linter/src/lib.rs",
+    "crates/shuck-linter/resources/test/fixtures/portability/X047.sh"
+  ]
+}

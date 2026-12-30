@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-8"
+  },
+  "title": "Profiling commands need an undefined cargo profile",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The documented profiling commands use `--profile profiling`, which the workspace does not define, so they fail and regressions are harder to attribute. Where: docs/benchmarks.md:56; Cargo.toml.",
+  "recommendation": "Define a `profiling` profile (release with debug symbols) in Cargo.toml, or fix the documented commands.",
+  "scope": [
+    "docs/benchmarks.md",
+    "Cargo.toml"
+  ]
+}

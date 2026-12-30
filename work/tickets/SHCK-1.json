@@ -1,0 +1,16 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-1"
+  },
+  "title": "config files silently ignore unknown keys that --config rejects",
+  "priority": "P3",
+  "state": "open",
+  "problem": "Project config deserialization silently ignores unknown root, format, and lint keys, while inline `--config` validates them. For a script that reports C006 by default, `select = [\"C001\"]` under `[lint]` suppresses C006. A typo such as `selects = [\"C001\"]` silently restores the default selection. An unknown table such as `[bogus]` also goes unnoticed. Several nested option structs already reject unknown keys. Where: crates/shuck-config/src/lib.rs:105 (`ShuckConfig`), :127 (`FormatConfig`), :243 (`LintConfig`), :1794 (`load_config_file`), and :1800 (`parse_config_override`).",
+  "recommendation": "Add `deny_unknown_fields` to the root and section structs or emit a warning that names the ignored key. Cover a mistyped `[lint]` key in a project file.",
+  "scope": [
+    "crates/shuck-config/src/lib.rs"
+  ]
+}

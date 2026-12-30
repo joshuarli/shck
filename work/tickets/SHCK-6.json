@@ -1,0 +1,18 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-6"
+  },
+  "title": "Tiered benchmarks omit process startup, whole-repo runs and memory",
+  "priority": "P3",
+  "state": "open",
+  "problem": "The tiered workloads time in-process paths. Process startup and whole-repository `shuck check` run through separate macro scripts. The standalone memory harnesses report live allocation peaks for library workloads, leaving CLI peak RSS unmeasured by the tier driver. Where: benches/driver.py:46-56, docs/benchmarks.md:99-107, and scripts/benchmarks/run_repo_corpus.sh:249. The parser and linter memory scripts report `peak_live_bytes`.",
+  "recommendation": "Add a Scenario workload that runs the release `shuck check` binary over a fixture tree and records elapsed time and peak RSS for the invocation.",
+  "scope": [
+    "benches/driver.py",
+    "docs/benchmarks.md",
+    "scripts/benchmarks/run_repo_corpus.sh"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-11"
+  },
+  "title": "Review remaining zsh semantic surfaces and dormant paths",
+  "priority": "P3",
+  "state": "open",
+  "problem": "`PluginResolver` remains public and the linter exposes it through `AnalysisRequest`. The source-closure plugin request and deferred-read helpers return empty results, and a constant-false guard disables the resolver fallback for source paths. `shell_behavior_at` now returns only the shell dialect. The remaining adapter files and public APIs need a reachability and consumer review before removal. Where: crates/shuck-semantic/src/lib.rs:521 and :888. crates/shuck-semantic/src/source_closure/plugin_managers/mod.rs:35 and :45. crates/shuck-semantic/src/source_closure/mod.rs:1565. crates/shuck-linter/src/lib.rs:352.",
+  "recommendation": "Trace consumers and reachable behavior, decide which surfaces remain supported, and remove only paths proven unused with appropriate API and behavior coverage.",
+  "scope": [
+    "crates/shuck-semantic/src/lib.rs",
+    "crates/shuck-semantic/src/source_closure/plugin_managers/mod.rs",
+    "crates/shuck-semantic/src/source_closure/mod.rs",
+    "crates/shuck-linter/src/lib.rs"
+  ]
+}

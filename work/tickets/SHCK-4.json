@@ -1,0 +1,17 @@
+{
+  "kind": "ticket",
+  "version": 2,
+  "ref": {
+    "repo": "joshuarli/shck",
+    "id": "SHCK-4"
+  },
+  "title": "Bench driver has no regression verdict",
+  "priority": "P3",
+  "state": "open",
+  "problem": "`make bench` runs tiers and workloads but has no accepted baseline, interleaved comparison or budget, so neither an immediate nor a cumulative slowdown fails it. The existing `bench-save`/`bench-compare` targets are separate and untiered. Where: benches/driver.py (run); docs/benchmarks.md.",
+  "recommendation": "Have `make bench-check` compare a candidate against a saved rustybench baseline for the selected tier, interleaved, with a per-workload budget, and fail on an exceeded budget.",
+  "scope": [
+    "benches/driver.py",
+    "docs/benchmarks.md"
+  ]
+}
